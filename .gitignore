@@ -1,0 +1,11 @@
+_v1_removed/
+be/target/
+frontend/node_modules/
+frontend/dist/
+tests/output/
+__pycache__/
+Claude outputs/
+.env
+*.log
+*.sql.gz
+be/frontend/

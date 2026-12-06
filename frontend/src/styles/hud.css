@@ -1,0 +1,859 @@
+/* N.O.V.A. LearnAI HUD theme: a futuristic command-console look.
+ * Everything here is scoped to [data-theme='hud'] (set on <html> by lib/theme.js), so the classic look in
+ * app.css is untouched. The palette is dark by design; chart colours were checked for contrast and
+ * colour-blind separation on the panel colour. Fonts: Orbitron and Rajdhani, SIL Open Font License
+ * (see assets/fonts). Motion is decorative only and stops under prefers-reduced-motion. */
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/orbitron-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/orbitron-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/rajdhani-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/rajdhani-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Rajdhani';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/rajdhani-latin-700-normal.woff2') format('woff2');
+}
+
+/* ------------------------------------------------------------------ theme switch (both themes) */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.theme-toggle-compact {
+  padding: 5px 7px;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--sidebar-text);
+}
+.landing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.auth-form-wrap {
+  position: relative;
+}
+.auth-theme-toggle {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+}
+/* The HUD emblem and status line exist only in the HUD theme. */
+.hud-emblem,
+.hud-status {
+  display: none;
+}
+
+/* ================================================================== HUD tokens */
+:root[data-theme='hud'] {
+  color-scheme: dark;
+  --font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --display: 'Orbitron', 'Segoe UI', sans-serif;
+  --label: 'Rajdhani', 'Segoe UI', sans-serif;
+
+  --bg: #030912;
+  --surface: #071423;
+  --surface-2: #0b1c30;
+  --surface-3: #10253d;
+  --border: #12304a;
+  --border-strong: #1c4a6c;
+  --text: #dcf6ff;
+  --text-2: #94bfd3;
+  --text-3: #6d93a7;
+
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
+  --accent-soft: #08283a;
+  --accent-text: #5fe3f7;
+  --on-accent: #01141d;
+
+  --sidebar: #02070e;
+  --sidebar-2: #071525;
+  --sidebar-text: #8db7cb;
+  --sidebar-text-strong: #e4fbff;
+
+  --good: #2ee59d;
+  --good-text: #6cf2bb;
+  --good-soft: #072a20;
+  --warning: #ffb547;
+  --warning-text: #ffd08a;
+  --warning-soft: #2d2209;
+  --critical: #ff4f6d;
+  --critical-text: #ff97a8;
+  --critical-soft: #330f1a;
+  --neutral-soft: #0c1d2f;
+
+  --series-1: #1f98d8;
+  --series-2: #e8722a;
+  --series-1-soft: #0e4565;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --glow: 0 0 18px -4px rgba(34, 211, 238, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow: 0 0 0 1px rgba(34, 211, 238, 0.04), 0 14px 34px -16px rgba(0, 0, 0, 0.9), 0 0 28px -18px rgba(34, 211, 238, 0.35);
+  --ring: 0 0 0 2px rgba(34, 211, 238, 0.55), 0 0 16px -2px rgba(34, 211, 238, 0.5);
+}
+
+/* ------------------------------------------------------------------ backdrop: grid, glow, scanlines */
+[data-theme='hud'] body {
+  background:
+    radial-gradient(900px 520px at 72% -8%, rgba(34, 211, 238, 0.11), transparent 62%),
+    radial-gradient(700px 480px at -6% 104%, rgba(31, 152, 216, 0.1), transparent 60%),
+    linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--bg);
+  background-attachment: fixed;
+}
+[data-theme='hud'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
+}
+[data-theme='hud'] ::selection {
+  background: rgba(34, 211, 238, 0.35);
+  color: #fff;
+}
+[data-theme='hud'] * {
+  scrollbar-color: #1c4a6c transparent;
+}
+
+/* ------------------------------------------------------------------ type */
+[data-theme='hud'] h1,
+[data-theme='hud'] .page-header h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #eafcff;
+  text-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+}
+[data-theme='hud'] .page-header h1 {
+  font-size: 1.75rem;
+}
+[data-theme='hud'] h2,
+[data-theme='hud'] h3,
+[data-theme='hud'] .card-title,
+[data-theme='hud'] .section-title {
+  font-family: var(--label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-theme='hud'] .card-title {
+  font-size: 1.05rem;
+  color: var(--accent-text);
+}
+[data-theme='hud'] .eyebrow,
+[data-theme='hud'] .stat-label,
+[data-theme='hud'] .field-label,
+[data-theme='hud'] .table th,
+[data-theme='hud'] .sidebar-course-label,
+[data-theme='hud'] .portal-chip,
+[data-theme='hud'] .badge,
+[data-theme='hud'] .segmented button,
+[data-theme='hud'] .btn,
+[data-theme='hud'] .nav-item,
+[data-theme='hud'] .theme-toggle,
+[data-theme='hud'] .context-chip,
+[data-theme='hud'] .toggle,
+[data-theme='hud'] .suggestion,
+[data-theme='hud'] .quiz-analysis-stats dt {
+  font-family: var(--label);
+  letter-spacing: 0.06em;
+}
+[data-theme='hud'] .eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+}
+[data-theme='hud'] .eyebrow::before {
+  content: '// ';
+  opacity: 0.6;
+}
+[data-theme='hud'] .stat-value,
+[data-theme='hud'] .ring-number,
+[data-theme='hud'] .marks-course-code,
+[data-theme='hud'] .brand-name {
+  font-family: var(--display);
+  letter-spacing: 0.03em;
+}
+[data-theme='hud'] .stat-value {
+  color: #eafcff;
+  text-shadow: 0 0 16px rgba(34, 211, 238, 0.45);
+}
+[data-theme='hud'] .table th {
+  color: var(--accent-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+[data-theme='hud'] code,
+[data-theme='hud'] .code-block {
+  background: #01070e;
+  border: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------------ panels with corner brackets */
+[data-theme='hud'] .card,
+[data-theme='hud'] .portal-card,
+[data-theme='hud'] .question-card,
+[data-theme='hud'] .marks-course,
+[data-theme='hud'] .quiz-analysis-item,
+[data-theme='hud'] .step {
+  --c: rgba(34, 211, 238, 0.75);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 14px no-repeat,
+    linear-gradient(180deg, rgba(12, 32, 52, 0.92), rgba(5, 15, 27, 0.94));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+}
+[data-theme='hud'] .marks-course-active,
+[data-theme='hud'] .card:focus-within {
+  border-color: var(--border-strong);
+}
+[data-theme='hud'] .marks-course-active {
+  --c: #67e8f9;
+  box-shadow: var(--ring);
+}
+[data-theme='hud'] .stat-tile {
+  position: relative;
+  overflow: hidden;
+}
+[data-theme='hud'] .stat-tile::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.7), transparent);
+}
+
+/* ------------------------------------------------------------------ sidebar */
+[data-theme='hud'] .shell {
+  background: linear-gradient(to right, rgba(2, 7, 14, 0.94) 264px, transparent 264px);
+}
+[data-theme='hud'] .sidebar {
+  background: linear-gradient(180deg, rgba(4, 14, 26, 0.97), rgba(2, 7, 14, 0.97));
+  border-right: 1px solid var(--border);
+  box-shadow: 1px 0 0 rgba(34, 211, 238, 0.12), 10px 0 40px -30px rgba(34, 211, 238, 0.6);
+}
+[data-theme='hud'] .brand-mark,
+[data-theme='hud'] .chat-welcome-icon {
+  background: radial-gradient(circle at 50% 40%, #0e3a4f, #041523 70%);
+  color: #a5f3fc;
+  border: 1px solid rgba(34, 211, 238, 0.7);
+  box-shadow: var(--glow), inset 0 0 12px rgba(34, 211, 238, 0.35);
+  font-family: var(--display);
+}
+[data-theme='hud'] .brand-accent {
+  color: var(--accent);
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+}
+[data-theme='hud'] .sidebar-course {
+  background: rgba(8, 28, 46, 0.6);
+  border: 1px solid var(--border);
+}
+[data-theme='hud'] .nav-item {
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  border-left: 2px solid transparent;
+}
+[data-theme='hud'] .nav-item:hover {
+  background: rgba(34, 211, 238, 0.06);
+}
+[data-theme='hud'] .nav-item-active {
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.18), rgba(34, 211, 238, 0.02));
+  border-left-color: var(--accent);
+  color: #eafcff;
+  box-shadow: inset 8px 0 18px -14px rgba(34, 211, 238, 0.9);
+}
+[data-theme='hud'] .nav-item-active .icon {
+  color: var(--accent);
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.8));
+}
+[data-theme='hud'] .avatar {
+  background: #06212f;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  color: #a5f3fc;
+}
+[data-theme='hud'] .sidebar-footer {
+  border-top-color: var(--border);
+}
+[data-theme='hud'] .topbar {
+  background: rgba(2, 7, 14, 0.92);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------------ controls */
+[data-theme='hud'] .btn {
+  border-radius: 4px;
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+[data-theme='hud'] .btn-primary {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.28), rgba(34, 211, 238, 0.12));
+  border: 1px solid var(--accent);
+  color: #e8fdff;
+  box-shadow: inset 0 0 14px rgba(34, 211, 238, 0.25);
+}
+[data-theme='hud'] .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.42), rgba(34, 211, 238, 0.2));
+  box-shadow: var(--glow), inset 0 0 14px rgba(34, 211, 238, 0.35);
+}
+[data-theme='hud'] .btn-secondary {
+  background: rgba(8, 28, 46, 0.6);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+}
+[data-theme='hud'] .btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: #eafcff;
+}
+[data-theme='hud'] .btn-ghost:hover {
+  background: rgba(34, 211, 238, 0.08);
+}
+[data-theme='hud'] .input,
+[data-theme='hud'] select.input,
+[data-theme='hud'] textarea.input {
+  background: rgba(1, 8, 16, 0.75);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+}
+[data-theme='hud'] .input::placeholder {
+  color: #5b7f92;
+}
+[data-theme='hud'] .input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+[data-theme='hud'] .segmented {
+  background: rgba(1, 8, 16, 0.7);
+  border-color: var(--border);
+  border-radius: 4px;
+}
+[data-theme='hud'] .segmented button {
+  font-weight: 700;
+  text-transform: uppercase;
+  border-radius: 3px;
+}
+[data-theme='hud'] .segmented button.active {
+  background: rgba(34, 211, 238, 0.16);
+  color: #eafcff;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+[data-theme='hud'] .badge {
+  border-radius: 3px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+[data-theme='hud'] .progress {
+  background: #0a2033;
+  border-radius: 2px;
+}
+[data-theme='hud'] .progress-fill,
+[data-theme='hud'] .topic-fill {
+  background: linear-gradient(90deg, #0e7490, var(--accent));
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.6);
+  border-radius: 2px;
+}
+[data-theme='hud'] .topic-fill-weak {
+  background: linear-gradient(90deg, #9f1239, var(--critical));
+  box-shadow: 0 0 10px rgba(255, 79, 109, 0.5);
+}
+[data-theme='hud'] .ring-value {
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.7));
+}
+[data-theme='hud'] .table td {
+  border-bottom-color: var(--border);
+}
+[data-theme='hud'] .row-link:hover td,
+[data-theme='hud'] .gradebook tbody tr:hover td,
+[data-theme='hud'] .gradebook tbody tr:hover .sticky-col {
+  background: #0a2236;
+}
+[data-theme='hud'] .gradebook thead th,
+[data-theme='hud'] .gradebook .sticky-col {
+  background: #061321;
+}
+[data-theme='hud'] .gradebook tfoot th,
+[data-theme='hud'] .gradebook tfoot td,
+[data-theme='hud'] .gradebook .group-head-total {
+  background: #0a1d30;
+}
+[data-theme='hud'] .grade {
+  border-radius: 3px;
+  font-family: var(--label);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+[data-theme='hud'] .histo-bar {
+  box-shadow: 0 0 12px rgba(31, 152, 216, 0.5);
+}
+[data-theme='hud'] .alert {
+  border-radius: 4px;
+}
+[data-theme='hud'] .skeleton {
+  background: linear-gradient(90deg, #0a1d30, #11314d, #0a1d30);
+  background-size: 200% 100%;
+}
+[data-theme='hud'] .mini-tooltip {
+  background: #04111e;
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+/* ------------------------------------------------------------------ quiz */
+[data-theme='hud'] .option {
+  border-radius: 4px;
+  background: rgba(1, 8, 16, 0.6);
+}
+[data-theme='hud'] .option:hover {
+  border-color: var(--border-strong);
+  background: rgba(34, 211, 238, 0.05);
+}
+[data-theme='hud'] .option-selected {
+  border-color: var(--accent);
+  background: rgba(34, 211, 238, 0.12);
+  box-shadow: var(--glow);
+}
+[data-theme='hud'] .option-key,
+[data-theme='hud'] .practice-letter {
+  border-radius: 3px;
+  font-family: var(--display);
+  font-size: 0.75rem;
+}
+[data-theme='hud'] .qdot {
+  border-radius: 3px;
+}
+[data-theme='hud'] .qdot-active {
+  box-shadow: var(--glow);
+}
+
+/* ------------------------------------------------------------------ study assistant */
+[data-theme='hud'] .msg-bubble {
+  border-radius: 6px;
+  background: rgba(8, 26, 43, 0.85);
+  border: 1px solid var(--border);
+}
+[data-theme='hud'] .msg-user .msg-bubble {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.24), rgba(34, 211, 238, 0.12));
+  border-color: rgba(34, 211, 238, 0.6);
+  color: #effdff;
+}
+[data-theme='hud'] .msg-avatar {
+  background: radial-gradient(circle, #0e3a4f, #041523 70%);
+  border: 1px solid rgba(34, 211, 238, 0.7);
+  color: #a5f3fc;
+  box-shadow: var(--glow);
+}
+[data-theme='hud'] .caret {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+[data-theme='hud'] .assistant-fab {
+  background: radial-gradient(circle at 30% 30%, #0e4a63, #031522 75%);
+  border: 1px solid var(--accent);
+  color: #e8fdff;
+  font-family: var(--label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.12), 0 0 26px -2px rgba(34, 211, 238, 0.65);
+  animation: hud-pulse 2.8s ease-in-out infinite;
+}
+[data-theme='hud'] .assistant-drawer {
+  background: rgba(3, 11, 20, 0.97);
+  border-left: 1px solid var(--accent);
+  box-shadow: -18px 0 50px -20px rgba(34, 211, 238, 0.45);
+}
+[data-theme='hud'] .assistant-drawer-head,
+[data-theme='hud'] .chatpanel-bar,
+[data-theme='hud'] .chatpanel .composer {
+  background: rgba(5, 18, 31, 0.95);
+}
+[data-theme='hud'] .msg-bubble-practice {
+  border-color: var(--accent);
+}
+[data-theme='hud'] .suggestion {
+  border-radius: 4px;
+  background: rgba(8, 26, 43, 0.85);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+[data-theme='hud'] .toggle-on .toggle-track {
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+}
+
+/* ------------------------------------------------------------------ landing and sign-in */
+[data-theme='hud'] .landing {
+  background: transparent;
+}
+[data-theme='hud'] .landing-hero {
+  position: relative;
+}
+[data-theme='hud'] .landing-hero h1 {
+  font-size: clamp(2rem, 4.2vw, 3.3rem);
+  max-width: 18ch;
+}
+[data-theme='hud'] .hud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 4px 10px;
+  border: 1px solid rgba(46, 229, 157, 0.45);
+  border-radius: 3px;
+  color: var(--good-text);
+  font-family: var(--label);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(7, 42, 32, 0.5);
+}
+[data-theme='hud'] .hud-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--good);
+  box-shadow: 0 0 10px var(--good);
+  animation: hud-blink 1.6s steps(2) infinite;
+}
+[data-theme='hud'] .hud-emblem {
+  display: block;
+  position: absolute;
+  right: 0;
+  top: -18px;
+  width: 260px;
+  height: 260px;
+  pointer-events: none;
+}
+[data-theme='hud'] .hud-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+[data-theme='hud'] .hud-ring-1 {
+  border: 2px dashed rgba(34, 211, 238, 0.45);
+  animation: hud-spin 38s linear infinite;
+}
+[data-theme='hud'] .hud-ring-2 {
+  inset: 34px;
+  border-width: 3px;
+  border-color: rgba(34, 211, 238, 0.8) transparent rgba(34, 211, 238, 0.8) transparent;
+  animation: hud-spin 14s linear infinite reverse;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.7));
+}
+[data-theme='hud'] .hud-ring-3 {
+  inset: 70px;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  box-shadow: inset 0 0 30px rgba(34, 211, 238, 0.25);
+}
+[data-theme='hud'] .hud-core {
+  position: absolute;
+  inset: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: #cffafe;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.35), rgba(3, 9, 18, 0.2) 70%);
+  text-shadow: 0 0 18px rgba(34, 211, 238, 0.9);
+}
+[data-theme='hud'] .portal-icon,
+[data-theme='hud'] .auth-highlight-icon,
+[data-theme='hud'] .ability-icon,
+[data-theme='hud'] .step-number {
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  color: var(--accent);
+  border-radius: 4px;
+  box-shadow: inset 0 0 10px rgba(34, 211, 238, 0.2);
+}
+[data-theme='hud'] .auth-panel {
+  background:
+    radial-gradient(700px 420px at 0% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
+    linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px) 0 0 / 36px 36px,
+    #02070e;
+  border-right: 1px solid var(--border);
+}
+[data-theme='hud'] .auth-copy h1 {
+  font-size: 2.1rem;
+}
+[data-theme='hud'] .auth-form h2 {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+}
+
+/* ------------------------------------------------------------------ entrance and motion */
+[data-theme='hud'] #content > .page,
+[data-theme='hud'] .landing-hero,
+[data-theme='hud'] .portal-card {
+  animation: hud-enter 0.45s var(--ease) both;
+}
+@keyframes hud-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: brightness(1.6) blur(1px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes hud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hud-pulse {
+  50% {
+    box-shadow: 0 0 0 7px rgba(34, 211, 238, 0.06), 0 0 34px 0 rgba(34, 211, 238, 0.75);
+  }
+}
+@keyframes hud-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='hud'] .hud-ring,
+  [data-theme='hud'] .assistant-fab,
+  [data-theme='hud'] .hud-dot,
+  [data-theme='hud'] #content > .page,
+  [data-theme='hud'] .landing-hero,
+  [data-theme='hud'] .portal-card {
+    animation: none;
+  }
+}
+@media (max-width: 860px) {
+  [data-theme='hud'] .hud-emblem {
+    width: 150px;
+    height: 150px;
+    top: 4px;
+    right: -34px;
+    opacity: 0.4;
+  }
+  [data-theme='hud'] .hud-ring-2 {
+    inset: 20px;
+  }
+  [data-theme='hud'] .hud-ring-3 {
+    inset: 40px;
+  }
+  [data-theme='hud'] .hud-core {
+    inset: 55px;
+    font-size: 1.2rem;
+  }
+  [data-theme='hud'] .page-header h1 {
+    font-size: 1.35rem;
+  }
+}
+@media (forced-colors: active) {
+  [data-theme='hud'] body::after {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ fixes after visual review */
+[data-theme='hud'] .assistant-drawer {
+  background: #030b14;
+  backdrop-filter: none;
+}
+[data-theme='hud'] .suggestion-accent {
+  background: rgba(34, 211, 238, 0.22);
+  border-color: var(--accent);
+  color: #e8fdff;
+}
+[data-theme='hud'] .suggestion-accent:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.34);
+  box-shadow: var(--glow);
+}
+/* Student names in the gradebook are row headers, but read as body text. */
+[data-theme='hud'] .gradebook tbody th,
+[data-theme='hud'] .gradebook tfoot th {
+  font-family: var(--font);
+  letter-spacing: normal;
+  color: var(--text);
+  font-size: 0.86rem;
+}
+[data-theme='hud'] .step-number {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 0.72rem;
+  top: 14px;
+  right: 14px;
+}
+[data-theme='hud'] .auth-portal-tag {
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  color: var(--accent-text);
+  border-radius: 3px;
+  font-family: var(--label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media (min-width: 861px) {
+  /* Wide screens: text on the left, the emblem in its own column on the right. */
+  [data-theme='hud'] .landing-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    column-gap: 48px;
+    align-items: start;
+    max-width: 1120px;
+  }
+  [data-theme='hud'] .landing-hero > :not(.hud-emblem) {
+    grid-column: 1;
+  }
+  [data-theme='hud'] .landing-hero > .hud-status {
+    justify-self: start;
+  }
+  [data-theme='hud'] .hud-emblem {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: center;
+    top: 0;
+    width: 260px;
+    height: 260px;
+  }
+}
+
+/* coding exercises */
+[data-theme='hud'] .code-input,
+[data-theme='hud'] .code-output {
+  background: #010810;
+  border-color: var(--border-strong);
+  color: #c9f3ff;
+  border-radius: 4px;
+}
+[data-theme='hud'] .code-input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--ring);
+}
+[data-theme='hud'] .code-test {
+  border-radius: 4px;
+  background: rgba(8, 26, 43, 0.85);
+}
+[data-theme='hud'] .code-test-pass .code-test-mark {
+  background: var(--good);
+  color: #02140d;
+  box-shadow: 0 0 10px rgba(46, 229, 157, 0.6);
+}
+[data-theme='hud'] .code-test-fail .code-test-mark {
+  background: var(--critical);
+  color: #1d0208;
+}
+[data-theme='hud'] .code-score,
+[data-theme='hud'] .code-section-title {
+  font-family: var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-theme='hud'] .code-score {
+  border-radius: 3px;
+}
+
+/* AI check */
+[data-theme='hud'] .ai-model {
+  border-radius: 4px;
+  background: rgba(5, 18, 31, 0.6);
+}
+[data-theme='hud'] .ai-model-score strong {
+  font-family: var(--display);
+  color: #eafcff;
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
+}
+[data-theme='hud'] .ai-model-best {
+  box-shadow: 0 0 0 1px var(--good), 0 0 22px -6px rgba(46, 229, 157, 0.6);
+}
+[data-theme='hud'] .ai-choose label {
+  border-radius: 4px;
+  background: rgba(1, 8, 16, 0.5);
+}
+[data-theme='hud'] .ai-sample {
+  background: #010810;
+  border: 1px solid var(--border);
+}
+
+/* Voice */
+[data-theme='hud'] .voice-status {
+  border-radius: 4px;
+  background: rgba(1, 8, 16, 0.7);
+  border-color: rgba(34, 211, 238, 0.35);
+  box-shadow: inset 0 0 18px -8px rgba(34, 211, 238, 0.5);
+}
+[data-theme='hud'] .voice-wave span {
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.8);
+}
+[data-theme='hud'] .icon-button-on {
+  color: #67e8f9;
+  background: rgba(34, 211, 238, 0.12);
+  box-shadow: 0 0 12px -3px rgba(34, 211, 238, 0.7);
+}
