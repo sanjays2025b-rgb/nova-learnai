@@ -1,0 +1,29 @@
+{
+  // Runs N.O.V.A. LearnAI in a GitHub Codespace: Java 21 + Node for the app, MySQL 8.4 next to it.
+  // On first start it builds the site; on every start it launches it on port 8080.
+  "name": "N.O.V.A. LearnAI",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21", "installMaven": "true" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "initializeCommand": "bash .devcontainer/init.sh",
+  "postCreateCommand": "bash .devcontainer/build.sh",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "postAttachCommand": "cat CODESPACE.md 2>/dev/null || echo 'N.O.V.A. LearnAI is still starting. Log: /tmp/nova.log'",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "N.O.V.A. LearnAI", "onAutoForward": "notify" },
+    "3306": { "label": "MySQL (private)", "onAutoForward": "ignore" }
+  },
+  "secrets": {
+    "GROQ_API_KEY": {
+      "description": "Optional. A free Groq API key turns on the AI tutor, quizzes and NOVA voice assistant. Leave empty to run without AI.",
+      "documentationUrl": "https://console.groq.com/keys"
+    }
+  }
+}

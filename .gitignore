@@ -9,3 +9,5 @@ Claude outputs/
 *.log
 *.sql.gz
 be/frontend/
+.devcontainer/.secrets.env
+CODESPACE.md

@@ -123,6 +123,23 @@ so they are never uploaded. Commits use your GitHub no-reply address, so your re
 
 GitHub shows the code; it does not run the site. To let people try it, use **Share online.bat** or the free server above.
 
+## Run it on GitHub (Codespaces)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/sanjays2025b-rgb/nova-learnai?quickstart=1)
+
+GitHub Codespaces runs the whole site (server, website and MySQL) on a free cloud computer, so your own PC can be off.
+Click the button above (sign in to GitHub first). The first start takes about 5 minutes while it builds; later starts
+take about a minute. When it is ready, the file `CODESPACE.md` in the terminal shows the site address and the teacher
+sign-up code. Passwords are made up randomly inside the codespace and never stored in the repository.
+
+- **Let others open it:** in the **Ports** tab, right-click port **8080** → **Port Visibility** → **Public**.
+- **AI features:** optional. Add a free Groq key (console.groq.com/keys) in GitHub Settings → Codespaces → Secrets as
+  `GROQ_API_KEY` for this repository, then restart the codespace. Without it the site runs with AI turned off.
+- **Limits:** free GitHub accounts get about 60 hours a month on the 2-core machine. The codespace stops after a
+  while without activity in its editor (30 minutes by default, up to 4 hours in Settings → Codespaces), which also
+  stops the site. Each codespace has its own empty database. Stop or delete codespaces at github.com/codespaces.
+- After changing code inside the codespace: `bash .devcontainer/build.sh && bash .devcontainer/start.sh`.
+
 ## Run it by hand (Windows PowerShell)
 
 Prerequisites: JDK 17+ (21 recommended), MySQL 8 running, Node 20+, and [Ollama](https://ollama.com) with a model pulled (`ollama pull qwen3`) for the AI features. Without Ollama, everything else works. Quiz drafting and personalised notes then report that the AI is offline; they never show made-up content.

@@ -1,0 +1,25 @@
+# The app container shares the database container's network, so MySQL is reachable at 127.0.0.1:3306
+# and is never exposed outside the codespace. Passwords come from .secrets.env, made by init.sh (not in Git).
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/base:bookworm
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:db
+    env_file: .secrets.env
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=256M", "--bind-address=127.0.0.1"]
+    environment:
+      MYSQL_DATABASE: capilearnai
+      MYSQL_USER: capilearn_user
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    env_file: .secrets.env
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:
