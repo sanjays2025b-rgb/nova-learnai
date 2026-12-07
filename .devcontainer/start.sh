@@ -36,7 +36,8 @@ fi
 export DB_URL="jdbc:mysql://127.0.0.1:3306/capilearnai?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8"
 export DB_USERNAME=capilearn_user
 export FRONTEND_DIST="$ROOT/frontend/dist"
-export CORS_ALLOWED_ORIGINS="$url"
+# The Codespaces proxy rewrites the Origin header of forwarded requests to http://localhost:8080.
+export CORS_ALLOWED_ORIGINS="$url,http://localhost:8080"
 if [ -n "${GROQ_API_KEY:-}" ]; then
     export AI_PROVIDER=openai OPENAI_BASE_URL=https://api.groq.com/openai/v1 OPENAI_API_KEY="$GROQ_API_KEY"
     export AI_MAX_MATERIAL_CHARS=12000
