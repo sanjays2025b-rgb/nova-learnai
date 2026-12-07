@@ -38,13 +38,27 @@ export DB_USERNAME=capilearn_user
 export FRONTEND_DIST="$ROOT/frontend/dist"
 # The Codespaces proxy rewrites the Origin header of forwarded requests to http://localhost:8080.
 export CORS_ALLOWED_ORIGINS="$url,http://localhost:8080"
-if [ -n "${GROQ_API_KEY:-}" ]; then
+if [ -n "${GEMINI_API_KEY:-}" ]; then
+    # Google Gemini through its OpenAI-compatible API. Use the newest Flash models this key can reach, best first.
+    base=https://generativelanguage.googleapis.com/v1beta/openai
+    listed=$(curl -fs -H "Authorization: Bearer $GEMINI_API_KEY" "$base/models" \
+        | grep -o '"id": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/' || true)
+    flash=$(printf '%s\n' "$listed" | grep -E '^(models/)?gemini-[0-9.]+-flash$' | sort -Vr | head -n 2 || true)
+    lite=$(printf '%s\n' "$listed" | grep -E '^(models/)?gemini-[0-9.]+-flash-lite$' | sort -Vr | head -n 1 || true)
+    models=$(printf '%s\n%s\n' "$flash" "$lite" | grep . | paste -sd, - || true)
+    if [ -z "$models" ]; then
+        models=$(printf '%s\n' "$listed" | grep -i flash | grep -viE 'image|tts|audio|live|embed' | head -n 3 | paste -sd, - || true)
+    fi
+    export AI_PROVIDER=openai OPENAI_BASE_URL="$base" OPENAI_API_KEY="$GEMINI_API_KEY" OPENAI_MODELS="${models:-gemini-2.5-flash}"
+    export AI_MAX_MATERIAL_CHARS=12000
+    ai="On (Google Gemini: $OPENAI_MODELS)"
+elif [ -n "${GROQ_API_KEY:-}" ]; then
     export AI_PROVIDER=openai OPENAI_BASE_URL=https://api.groq.com/openai/v1 OPENAI_API_KEY="$GROQ_API_KEY"
     export AI_MAX_MATERIAL_CHARS=12000
     ai="On (Groq)"
 else
     export AI_PROVIDER=none
-    ai="Off. To turn it on, add a free Groq key as the Codespaces secret GROQ_API_KEY (see below), then restart the codespace."
+    ai="Off. To turn it on, add a free Gemini or Groq key as a Codespaces secret (see below), then restart the codespace."
 fi
 
 pkill -f 'java .*be/target/.*\.jar' 2>/dev/null || true
@@ -89,8 +103,9 @@ fi
     echo "  (30 minutes by default; up to 4 hours in GitHub Settings → Codespaces → Default idle timeout)."
     echo "  Free accounts get about 60 hours a month on this machine size. Stop it when you are done:"
     echo "  github.com/codespaces → … → Stop codespace."
-    echo "- Groq key: create one free at https://console.groq.com/keys, then add it in GitHub Settings →"
-    echo "  Codespaces → Secrets as **GROQ_API_KEY** with access to this repository."
+    echo "- AI key (free, pick one): Gemini at https://aistudio.google.com/apikey saved as **GEMINI_API_KEY**, or Groq at"
+    echo "  https://console.groq.com/keys saved as **GROQ_API_KEY**, in GitHub Settings → Codespaces → Secrets with access"
+    echo "  to this repository. Then restart the codespace."
     echo "- After changing code: \`bash .devcontainer/build.sh && bash .devcontainer/start.sh\`"
 } > "$INFO"
 

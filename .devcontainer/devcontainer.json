@@ -21,8 +21,12 @@
     "3306": { "label": "MySQL (private)", "onAutoForward": "ignore" }
   },
   "secrets": {
+    "GEMINI_API_KEY": {
+      "description": "Optional. A free Google Gemini API key turns on the AI tutor, quizzes and NOVA voice assistant. Leave empty to run without AI.",
+      "documentationUrl": "https://aistudio.google.com/apikey"
+    },
     "GROQ_API_KEY": {
-      "description": "Optional. A free Groq API key turns on the AI tutor, quizzes and NOVA voice assistant. Leave empty to run without AI.",
+      "description": "Optional, instead of GEMINI_API_KEY: a free Groq API key.",
       "documentationUrl": "https://console.groq.com/keys"
     }
   }
