@@ -39,17 +39,19 @@ export FRONTEND_DIST="$ROOT/frontend/dist"
 # The Codespaces proxy rewrites the Origin header of forwarded requests to http://localhost:8080.
 export CORS_ALLOWED_ORIGINS="$url,http://localhost:8080"
 if [ -n "${GEMINI_API_KEY:-}" ]; then
-    # Google Gemini through its OpenAI-compatible API. Use the newest Flash models this key can reach, best first.
+    # Google Gemini through its OpenAI-compatible API. Flash-Lite first: on the free tier the bigger Flash models are
+    # often overloaded (503) or very slow, while Flash-Lite answers in seconds. The newest Flash is the last fallback.
     base=https://generativelanguage.googleapis.com/v1beta/openai
     listed=$(curl -fs -H "Authorization: Bearer $GEMINI_API_KEY" "$base/models" \
         | grep -o '"id": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/' || true)
-    flash=$(printf '%s\n' "$listed" | grep -E '^(models/)?gemini-[0-9.]+-flash$' | sort -Vr | head -n 2 || true)
     lite=$(printf '%s\n' "$listed" | grep -E '^(models/)?gemini-[0-9.]+-flash-lite$' | sort -Vr | head -n 1 || true)
-    models=$(printf '%s\n%s\n' "$flash" "$lite" | grep . | paste -sd, - || true)
+    lite_latest=$(printf '%s\n' "$listed" | grep -E '^(models/)?gemini-flash-lite-latest$' | head -n 1 || true)
+    flash=$(printf '%s\n' "$listed" | grep -E '^(models/)?gemini-[0-9.]+-flash$' | sort -Vr | head -n 1 || true)
+    models=$(printf '%s\n%s\n%s\n' "$lite" "$lite_latest" "$flash" | grep . | paste -sd, - || true)
     if [ -z "$models" ]; then
         models=$(printf '%s\n' "$listed" | grep -i flash | grep -viE 'image|tts|audio|live|embed' | head -n 3 | paste -sd, - || true)
     fi
-    export AI_PROVIDER=openai OPENAI_BASE_URL="$base" OPENAI_API_KEY="$GEMINI_API_KEY" OPENAI_MODELS="${models:-gemini-2.5-flash}"
+    export AI_PROVIDER=openai OPENAI_BASE_URL="$base" OPENAI_API_KEY="$GEMINI_API_KEY" OPENAI_MODELS="${models:-gemini-flash-lite-latest}"
     export AI_MAX_MATERIAL_CHARS=12000
     ai="On (Google Gemini: $OPENAI_MODELS)"
 elif [ -n "${GROQ_API_KEY:-}" ]; then
